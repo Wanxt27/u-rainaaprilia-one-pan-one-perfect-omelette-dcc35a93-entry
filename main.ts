@@ -27,11 +27,22 @@ mkdirSync(outDir, { recursive: true });
 const outPath: string = join(outDir, "entry.txt");
 writeFileSync(outPath, RECIPE, "utf8");
 
-// Re-read and verify the gate before exiting: 1-1000 characters, not blank.
+// Re-read and verify the gate before exiting: 1-1000 characters, not blank,
+// and every required part of the recipe is present: exact amounts, five
+// numbered steps with times and heat, two variations, three tips.
 const back: string = readFileSync(outPath, "utf8");
 if (back !== RECIPE) throw new Error("entry.txt differs from the recipe text");
 if (back.length < 1 || back.length > 1000) {
   throw new Error(`entry.txt is ${back.length} characters, outside the 1-1000 gate`);
 }
 if (back.trim().length === 0) throw new Error("entry.txt is only white space");
+const required: string[] = [
+  "3 large eggs", // exact amounts for eggs, fillings and extras
+  "1. Whisk", "2. Melt", "3. Pour", "4. Low heat", "5. Fold", // steps + times + heat
+  "VARIATIONS: Smoky Spanish", "Garden Green", // two variations
+  "TIPS:", "Room-temperature eggs", "Pull off heat", "Salt before whisking", // three tips
+];
+for (const part of required) {
+  if (!back.includes(part)) throw new Error(`entry.txt is missing required part: ${part}`);
+}
 console.log(`wrote ${outPath}: ${back.length} characters, ${Buffer.byteLength(back, "utf8")} bytes`);
